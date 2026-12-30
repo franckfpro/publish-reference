@@ -3,6 +3,7 @@ name: Build and publish Docker image
 on:
   push:
     branches: [ main ]
+    tags: [ '*' ]
   workflow_dispatch:
 
 env:
@@ -37,7 +38,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=tag
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=sha
 
       - name: Build and push
